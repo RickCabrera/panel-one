@@ -1,5 +1,7 @@
 import { iniciarAnimacion } from './animacion';
 import { enviar, planDeTexto, validar, type Campo, type DatosContacto } from './contacto';
+// Adornos navideños (solo en temporada; una capa encima, no toca la landing).
+import { iniciarNavidad } from './navidad';
 
 /**
  * El JS de la landing (F2-147, UI-03): el formulario de contacto, los botones "Quiero este plan"
@@ -93,3 +95,4 @@ function iniciarPlanes(): void {
 iniciar();
 iniciarPlanes();
 iniciarAnimacion();
+iniciarNavidad();
