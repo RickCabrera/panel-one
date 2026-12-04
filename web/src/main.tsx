@@ -14,6 +14,8 @@ import '@fontsource/lilita-one/latin-400.css';
 
 import App from './App';
 import './index.css';
+// Adornos navideños (solo en temporada; una capa encima, no toca la app).
+import { Navidad } from './navidad/Navidad';
 import { registrarServiceWorker } from './pwa/registrar';
 import { acentoEfectivo, leerAcentoGuardado } from './tema/acento';
 import { iniciarTema } from './tema/tema';
@@ -31,6 +33,7 @@ iniciarTema(acentoEfectivo(leerAcentoGuardado()));
 createRoot(contenedor).render(
   <StrictMode>
     <App />
+    <Navidad />
   </StrictMode>,
 );
 
