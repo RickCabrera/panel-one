@@ -392,8 +392,11 @@ function GorroSanta({ className, animar }: { className?: string; animar?: boolea
 }
 
 /** Tamaño del gorro para un logo de `alto` px y dónde ponerlo (esquina de arriba a la izquierda). */
-function lugarDelGorro(r: { left: number; top: number; width: number; height: number }) {
-  const lado = Math.min(r.width, r.height);
+function lugarDelGorro(
+  r: { left: number; top: number; width: number; height: number },
+  ladoMinimo = 0,
+) {
+  const lado = Math.max(Math.min(r.width, r.height), ladoMinimo);
   const alto = Math.max(14, Math.min(96, lado * 0.78));
   const ancho = (alto * GORRO_VB.w) / GORRO_VB.h;
   return {
@@ -550,7 +553,12 @@ function Intro() {
     const k = Math.min(caja.w / nat.w, caja.h / nat.h);
     const w = nat.w * k;
     const h = nat.h * k;
-    setGorro(lugarDelGorro({ left: (caja.w - w) / 2, top: (caja.h - h) / 2, width: w, height: h }));
+    setGorro(
+      lugarDelGorro(
+        { left: (caja.w - w) / 2, top: (caja.h - h) / 2, width: w, height: h },
+        Math.max(w, h) * 0.7,
+      ),
+    );
   }, []);
 
   useEffect(() => {
