@@ -438,7 +438,8 @@ function Gorros() {
         if (!g) return;
         const r = el.getBoundingClientRect();
         // Marcas de agua (logos gigantes o casi transparentes de fondo): sin gorro.
-        const marcaDeAgua = r.height > window.innerHeight * 0.4 || Number(getComputedStyle(el).opacity) < 0.5
+        const marcaDeAgua =
+          r.height > window.innerHeight * 0.4 || Number(getComputedStyle(el).opacity) < 0.5;
         const visible =
           el.isConnected &&
           r.width > 4 &&
@@ -531,10 +532,25 @@ function subtitulo() {
 function Intro() {
   const [ver, setVer] = useState(debeMostrar);
   const [saliendo, setSaliendo] = useState(false);
+  const logo = useRef<HTMLImageElement>(null);
+  const [gorro, setGorro] = useState<ReturnType<typeof lugarDelGorro> | null>(null);
 
   const cerrar = useCallback(() => {
     setSaliendo(true);
     window.setTimeout(() => setVer(false), 520);
+  }, []);
+
+  // El gorro va sobre el dibujo del logo, no sobre su caja: con un logo ancho (object-fit: contain)
+  // el dibujo ocupa sólo una franja. Misma colocación que el gorro del panel.
+  const medirLogo = useCallback(() => {
+    const img = logo.current;
+    if (!img) return;
+    const caja = { w: img.clientWidth, h: img.clientHeight };
+    const nat = { w: img.naturalWidth || caja.w, h: img.naturalHeight || caja.h };
+    const k = Math.min(caja.w / nat.w, caja.h / nat.h);
+    const w = nat.w * k;
+    const h = nat.h * k;
+    setGorro(lugarDelGorro({ left: (caja.w - w) / 2, top: (caja.h - h) / 2, width: w, height: h }));
   }, []);
 
   useEffect(() => {
@@ -565,7 +581,7 @@ function Intro() {
           color: acento ? NAVIDAD.acento : undefined,
         }}
       >
-        {l === ' ' ? ' ' : l}
+        {l === ' ' ? '\u00a0' : l}
       </span>
     ));
   return (
@@ -593,8 +609,15 @@ function Intro() {
       <div className="nvd-intro-centro">
         {NAVIDAD.logoIntro && (
           <div className="nvd-intro-logo">
-            <img src={NAVIDAD.logoIntro} alt="" draggable={false} />
-            <GorroSanta className="nvd-intro-gorro" animar />
+            <img ref={logo} src={NAVIDAD.logoIntro} alt="" draggable={false} onLoad={medirLogo} />
+            {gorro && (
+              <div
+                className="nvd-intro-gorro"
+                style={{ left: gorro.left, top: gorro.top, width: gorro.ancho, height: gorro.alto }}
+              >
+                <GorroSanta className="nvd-gorro-svg" animar />
+              </div>
+            )}
           </div>
         )}
         <div className="nvd-intro-nombre">
@@ -606,7 +629,6 @@ function Intro() {
           {subtitulo()}
         </div>
       </div>
-      <div className="nvd-intro-barra" style={{ background: NAVIDAD.acento }} />
     </div>
   );
 }
