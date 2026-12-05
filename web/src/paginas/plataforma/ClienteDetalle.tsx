@@ -237,7 +237,11 @@ export function ClienteDetalle() {
                       : s2.tieneApiKey
                         ? 'Agente: nunca se ha reportado'
                         : 'Sin API key (el agente no está instalado)'}
-                    {s2.versionAgente ? ` · v${s2.versionAgente}` : ''}
+                    {s2.sistemaPos === 'yo_atiendo'
+                      ? ` · ${s2.versionAgente?.replace('yo-atiendo-', 'Yo Atiendo ') ?? 'Yo Atiendo'}`
+                      : s2.versionAgente
+                        ? ` · SoftRestaurant, agente v${s2.versionAgente}`
+                        : ''}
                   </div>
                 </div>
                 <Chip clase={s2.activo ? CHIP_ACTIVO : CHIP_NEUTRAL}>

@@ -6,6 +6,7 @@ import { UMBRAL_DESCONEXION_S } from '../mesas/reglas';
 import { edadAhora, estadoAgente, UMBRAL_ALERTA_S, type EstadoAgente } from './reglasAgentes';
 import { useEstadoAgentes } from './consultas';
 import { CLASE_TABLA } from './estilos';
+import { textoPuntoDeVenta, textoVersionAgente } from './sistemaPos';
 
 const TEXTO_ESTADO: Record<EstadoAgente, string> = {
   conectado: 'Conectado',
@@ -56,7 +57,8 @@ export function Agentes({ empresa }: { empresa: Empresa }) {
       <p className="text-sm text-tinta-suave">
         Una sucursal pasa a desconectada cuando su agente lleva más de {UMBRAL_DESCONEXION_S} s sin
         reportar. El aviso del menú se prende a los {UMBRAL_ALERTA_S / 60} min. La última lectura
-        usa el reloj de la PC del restaurante.
+        usa el reloj de la PC del restaurante. Las sucursales con SoftRestaurant reportan por su
+        agente de Windows; las de Yo Atiendo, por la extensión que el punto de venta trae integrada.
       </p>
       {consulta.isError && (
         <p role="alert" className="text-sm text-aviso">
@@ -74,8 +76,8 @@ export function Agentes({ empresa }: { empresa: Empresa }) {
                 <th className="py-2 pr-3 font-medium">Estado</th>
                 <th className="py-2 pr-3 font-medium">Último reporte</th>
                 <th className="py-2 pr-3 font-medium">Última lectura</th>
+                <th className="py-2 pr-3 font-medium">Punto de venta</th>
                 <th className="py-2 pr-3 font-medium">Versión agente</th>
-                <th className="py-2 pr-3 font-medium">Versión SR</th>
                 <th className="py-2 pr-3 font-medium">Cola</th>
                 <th className="py-2 font-medium">Último error</th>
               </tr>
@@ -122,8 +124,10 @@ function Fila({
       <td className="whitespace-nowrap py-2 pr-3 tabular-nums">
         {cuando(edadLectura, fila.ultimaLecturaAt, fila.zonaHoraria)}
       </td>
-      <td className="py-2 pr-3">{fila.versionAgente ?? SIN_DATO}</td>
-      <td className="py-2 pr-3">{fila.versionSr ?? SIN_DATO}</td>
+      <td className="py-2 pr-3" data-testid="punto-de-venta" data-sistema={fila.sistemaPos ?? ''}>
+        {textoPuntoDeVenta(fila) ?? SIN_DATO}
+      </td>
+      <td className="py-2 pr-3">{textoVersionAgente(fila) ?? SIN_DATO}</td>
       <td className="py-2 pr-3 tabular-nums">{fila.tamanoCola ?? SIN_DATO}</td>
       <td className="max-w-xs truncate py-2" title={fila.ultimoError ?? undefined}>
         {fila.ultimoError ?? '—'}

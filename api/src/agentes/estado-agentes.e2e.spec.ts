@@ -50,6 +50,7 @@ interface Fila {
   edadContactoSegundos: number | null;
   ultimaLecturaAt: string | null;
   edadLecturaSegundos: number | null;
+  sistemaPos: 'softrestaurant' | 'yo_atiendo' | null;
   versionAgente: string | null;
   versionSr: string | null;
   tamanoCola: number | null;
@@ -225,6 +226,7 @@ describe('Estado de agentes (e2e, F1-061)', () => {
         edadContactoSegundos: null,
         ultimaLecturaAt: null,
         edadLecturaSegundos: null,
+        sistemaPos: null,
         versionAgente: null,
         versionSr: null,
         tamanoCola: null,
@@ -261,6 +263,7 @@ describe('Estado de agentes (e2e, F1-061)', () => {
         edadContactoSegundos: 91,
         ultimaLecturaAt: '2026-09-21T17:59:50.000Z',
         edadLecturaSegundos: 101,
+        sistemaPos: 'softrestaurant',
         versionAgente: '0.3.0',
         versionSr: '11.2',
         tamanoCola: 7,
@@ -270,6 +273,18 @@ describe('Estado de agentes (e2e, F1-061)', () => {
         versionObjetivo: null,
         actualizacion: null,
       });
+    });
+
+    it('una sucursal con Yo Atiendo se reconoce por su heartbeat (yo-atiendo-X.Y.Z)', async () => {
+      await enviar(KEYS.a1, {
+        eventos: [
+          heartbeat('h1', { versionAgente: 'yo-atiendo-0.1.0', versionSr: 'Yo Atiendo 0.1.0' }),
+        ],
+      });
+      const [a1] = await estado(FX.empresaA);
+      expect(a1.sistemaPos).toBe('yo_atiendo');
+      expect(a1.versionAgente).toBe('yo-atiendo-0.1.0');
+      expect(a1.versionSr).toBe('Yo Atiendo 0.1.0');
     });
 
     it.each([89, 90, 91, 600, 601])(

@@ -258,6 +258,7 @@ describe('UI-04 · aviso de agentes sin reportar en el celular (F1-061)', () => 
     edadContactoSegundos: 700,
     ultimaLecturaAt: null,
     edadLecturaSegundos: null,
+    sistemaPos: 'softrestaurant',
     versionAgente: '0.1.0',
     versionSr: '10.0',
     tamanoCola: 0,

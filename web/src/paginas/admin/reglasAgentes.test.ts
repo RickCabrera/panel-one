@@ -12,6 +12,7 @@ function fila(sucursalId: string, edadContactoSegundos: number | null): EstadoAg
     edadContactoSegundos,
     ultimaLecturaAt: null,
     edadLecturaSegundos: null,
+    sistemaPos: null,
     versionAgente: null,
     versionSr: null,
     tamanoCola: null,

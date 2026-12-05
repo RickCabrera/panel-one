@@ -53,6 +53,7 @@ function fila(
     edadContactoSegundos: 10,
     ultimaLecturaAt: null,
     edadLecturaSegundos: null,
+    sistemaPos: 'softrestaurant',
     versionAgente: '1.0.0+abc1234',
     versionSr: '10.0',
     tamanoCola: 0,
@@ -133,6 +134,22 @@ describe('Administración › Actualizaciones (F2-143)', () => {
     const centro = await screen.findByRole('row', { name: 'Centro' });
     expect(within(centro).getByRole('switch')).not.toBeChecked();
     expect(centro).toHaveTextContent('Manual: no se actualiza sola');
+  });
+
+  it('una sucursal con Yo Atiendo sale sin interruptor: se actualiza con su propio instalador', async () => {
+    apiActualizaciones('admin_global', {
+      versiones: () => json(200, []),
+      estado: () =>
+        json(200, [
+          fila(SUCURSAL_A1, { sistemaPos: 'yo_atiendo', versionAgente: 'yo-atiendo-0.1.0' }),
+        ]),
+    });
+    montar(`/admin?empresa=${A}&tab=actualizaciones`);
+    const centro = await screen.findByRole('row', { name: 'Centro' });
+    expect(within(centro).queryByRole('switch')).toBeNull();
+    expect(centro).toHaveTextContent('No aplica');
+    expect(centro).toHaveTextContent('Yo Atiendo 0.1.0');
+    expect(centro).toHaveTextContent('Yo Atiendo: se actualiza con su propio instalador');
   });
 
   it('lista las versiones con la vigente marcada, y retirar pide confirmación', async () => {
@@ -302,6 +319,12 @@ describe('estadoActualizacion() (F2-143)', () => {
     ],
   ])('%s', (_caso, extra, esperado) => {
     expect(estadoActualizacion({ ...base, ...extra })).toBe(esperado);
+  });
+
+  it('Yo Atiendo no se actualiza por el canal del agente, aunque tenga la bandera', () => {
+    expect(
+      estadoActualizacion({ ...base, sistemaPos: 'yo_atiendo', versionAgente: 'yo-atiendo-0.1.0' }),
+    ).toBe('no-aplica');
   });
 });
 

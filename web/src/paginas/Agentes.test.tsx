@@ -44,6 +44,7 @@ function fila(
     edadContactoSegundos,
     ultimaLecturaAt: null,
     edadLecturaSegundos: null,
+    sistemaPos: nunca ? null : 'softrestaurant',
     versionAgente: nunca ? null : '0.1.0',
     versionSr: nunca ? null : '10.0',
     tamanoCola: nunca ? null : 0,
@@ -100,6 +101,33 @@ afterEach(() => {
 });
 
 describe('Administración › Agentes: la tabla', () => {
+  it('dice con qué punto de venta trabaja cada sucursal: SoftRestaurant o Yo Atiendo', async () => {
+    apiAgentes('admin_empresa', () =>
+      json(200, [
+        fila(SUCURSAL_A1, 10, { versionAgente: '0.3.0', versionSr: '11.2' }),
+        fila(SUCURSAL_A2, 10, {
+          sistemaPos: 'yo_atiendo',
+          versionAgente: 'yo-atiendo-0.2.0',
+          versionSr: 'Yo Atiendo 0.2.0',
+        }),
+      ]),
+    );
+    montar(`/admin?empresa=${A}&tab=agentes`);
+
+    const centro = await screen.findByRole('row', { name: 'Centro' });
+    expect(within(centro).getByTestId('punto-de-venta')).toHaveTextContent('SoftRestaurant 11.2');
+    expect(centro).toHaveTextContent('0.3.0');
+    const norte = screen.getByRole('row', { name: SUCURSAL_A2.nombre });
+    expect(within(norte).getByTestId('punto-de-venta')).toHaveTextContent('Yo Atiendo 0.2.0');
+    expect(within(norte).getByTestId('punto-de-venta')).toHaveAttribute(
+      'data-sistema',
+      'yo_atiendo',
+    );
+    // Yo Atiendo no lleva agente de Windows aparte.
+    expect(norte).toHaveTextContent('Integrado');
+    expect(norte).not.toHaveTextContent('yo-atiendo-');
+  });
+
   it('una fila por sucursal con estado, reporte, lectura, versiones, cola y error', async () => {
     const api = apiAgentes('admin_empresa', () =>
       json(200, [
