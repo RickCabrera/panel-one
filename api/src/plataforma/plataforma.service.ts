@@ -62,6 +62,7 @@ import {
   textoDia,
   type EstadoEfectivo,
 } from './membresia';
+import { sistemaPos } from '../agentes/sistema-pos';
 
 /** Un agente "conectado" = se reportó en los últimos 10 min (el umbral de la pestaña Agentes). */
 export const UMBRAL_AGENTE_CONECTADO_MS = 10 * 60 * 1000;
@@ -398,6 +399,7 @@ export class PlataformaService {
         tieneApiKey: s.apiKeyHash !== null,
         ultimoContactoAt: s.agenteContacto?.ultimoContactoAt.toISOString() ?? null,
         versionAgente: s.agenteEstado?.versionAgente ?? null,
+        sistemaPos: sistemaPos(s.agenteEstado?.versionAgente),
       })),
       listaUsuarios: usuarios.map((u) => ({
         ...u,

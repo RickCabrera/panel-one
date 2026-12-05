@@ -5,6 +5,7 @@ import type { Empresa, EstadoAgenteSucursal, VersionAgente } from '../../api/tip
 import { api, useAccion, useEstadoAgentes, useVersionesAgente } from './consultas';
 import { estadoActualizacion, FORMATO_VERSION } from './reglasActualizacion';
 import { CLASE_BOTON, CLASE_INPUT, CLASE_PRIMARIO, CLASE_TABLA } from './estilos';
+import { textoPuntoDeVenta } from './sistemaPos';
 
 const TAMANO_MAXIMO = 128 * 1024 * 1024;
 const ZONA_PANEL = 'America/Mexico_City';
@@ -24,6 +25,8 @@ function megas(bytes: number): string {
 
 function textoEstado(f: EstadoAgenteSucursal): string {
   switch (estadoActualizacion(f)) {
+    case 'no-aplica':
+      return 'Yo Atiendo: se actualiza con su propio instalador';
     case 'sin-bandera':
       return 'Manual: no se actualiza sola';
     case 'sin-version':
@@ -348,20 +351,28 @@ function Rollout({ empresa }: { empresa: Empresa }) {
               >
                 <td className="py-2 pr-3 font-medium text-tinta">{f.nombre}</td>
                 <td className="py-2 pr-3">
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      aria-label={`Actualización automática de ${f.nombre}`}
-                      checked={f.actualizacionAutomatica}
-                      disabled={accion.enCurso}
-                      onChange={() => void cambiar(f)}
-                    />
-                    <span>{f.actualizacionAutomatica ? 'Encendida' : 'Apagada'}</span>
-                  </label>
+                  {e === 'no-aplica' ? (
+                    <span className="text-tinta-tenue">No aplica</span>
+                  ) : (
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        aria-label={`Actualización automática de ${f.nombre}`}
+                        checked={f.actualizacionAutomatica}
+                        disabled={accion.enCurso}
+                        onChange={() => void cambiar(f)}
+                      />
+                      <span>{f.actualizacionAutomatica ? 'Encendida' : 'Apagada'}</span>
+                    </label>
+                  )}
                 </td>
-                <td className="py-2 pr-3">{f.versionAgente ?? 'Sin dato'}</td>
-                <td className="py-2 pr-3">{f.versionObjetivo ?? '—'}</td>
+                <td className="py-2 pr-3">
+                  {e === 'no-aplica' ? textoPuntoDeVenta(f) : (f.versionAgente ?? 'Sin dato')}
+                </td>
+                <td className="py-2 pr-3">
+                  {e === 'no-aplica' ? '—' : (f.versionObjetivo ?? '—')}
+                </td>
                 <td
                   className={`py-2 ${e === 'fallo' ? 'text-peligro' : e === 'al-dia' ? 'text-exito' : ''}`}
                   data-estado={e}

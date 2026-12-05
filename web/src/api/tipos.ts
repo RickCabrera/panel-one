@@ -233,6 +233,9 @@ export interface MesasSucursal {
  * `EstadoAgenteSucursalDto`: una fila de `GET /agentes/estado` (F1-061). Todo null
  * si la sucursal nunca ha reportado.
  */
+/** Con qué punto de venta trabaja una sucursal (`SistemaPos` del api). */
+export type SistemaPos = 'softrestaurant' | 'yo_atiendo';
+
 export interface EstadoAgenteSucursal {
   sucursalId: string;
   nombre: string;
@@ -244,6 +247,8 @@ export interface EstadoAgenteSucursal {
   /** Última lectura de SR, reloj de la PC del POS. */
   ultimaLecturaAt: string | null;
   edadLecturaSegundos: number | null;
+  /** Deducido del último heartbeat; null = la sucursal todavía no reporta. */
+  sistemaPos: SistemaPos | null;
   versionAgente: string | null;
   versionSr: string | null;
   tamanoCola: number | null;
@@ -2263,6 +2268,7 @@ export interface ClienteDetalle extends ClienteResumen {
     tieneApiKey: boolean;
     ultimoContactoAt: string | null;
     versionAgente: string | null;
+    sistemaPos: SistemaPos | null;
   }[];
   listaUsuarios: {
     id: string;

@@ -102,6 +102,7 @@ const DETALLE_A: ClienteDetalle = {
       activo: true,
       tieneApiKey: true,
       ultimoContactoAt: '2026-11-03T17:58:00Z',
+      sistemaPos: 'softrestaurant',
       versionAgente: '1.4.0',
     },
   ],

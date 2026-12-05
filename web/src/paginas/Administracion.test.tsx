@@ -335,7 +335,8 @@ describe('Sucursales', () => {
           expiraAt: new Date(Date.now() + 30 * 60_000).toISOString(),
           vigenciaSegundos: 1800,
         }),
-      'GET /sistema': () => json(200, { modoDemo: false, colorAcento: null, descargaAgente: DESCARGA }),
+      'GET /sistema': () =>
+        json(200, { modoDemo: false, colorAcento: null, descargaAgente: DESCARGA }),
     });
     montar(`/admin?empresa=${A}`);
     const fila = await screen.findByRole('row', { name: 'Centro' });
@@ -345,6 +346,37 @@ describe('Sucursales', () => {
     const enlace = await within(dialogo).findByRole('link', { name: 'Instalar-YoControlo.zip' });
     expect(enlace).toHaveAttribute('href', DESCARGA);
     expect(dialogo).not.toHaveTextContent('pídele a soporte');
+  });
+
+  it('Conectar sucursal con Yo Atiendo: el mismo código, sin instalador, con la dirección del API', async () => {
+    apiAdmin('admin_empresa', {
+      'GET /sucursales': () => json(200, [SUCURSAL_A1]),
+      [`POST /sucursales/${SUCURSAL_A1.id}/codigo-enlace`]: () =>
+        json(201, {
+          sucursalId: SUCURSAL_A1.id,
+          codigo: 'K7P4-42XQ',
+          expiraAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+          vigenciaSegundos: 1800,
+        }),
+    });
+    montar(`/admin?empresa=${A}`);
+    const fila = await screen.findByRole('row', { name: 'Centro' });
+    await userEvent.click(within(fila).getByRole('button', { name: 'Conectar sucursal' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Conectar Centro' });
+    await userEvent.click(within(dialogo).getByRole('radio', { name: 'Yo Atiendo' }));
+    expect(dialogo).toHaveTextContent('No hay que instalar nada');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Generar código' }));
+    expect(await within(dialogo).findByTestId('codigo-enlace')).toHaveTextContent('K7P4-42XQ');
+    const pasos = within(dialogo).getByTestId('pasos-yo-atiendo');
+    expect(pasos).toHaveTextContent('Ajustes › Yo Controlo');
+    expect(within(pasos).getByTestId('direccion-api')).toHaveTextContent(
+      `${window.location.origin}/api`,
+    );
+    expect(within(dialogo).queryByRole('link', { name: 'Instalar-YoControlo.zip' })).toBeNull();
+    // Cambiar de opción con el código a la vista enseña los pasos del agente con el mismo código.
+    await userEvent.click(within(dialogo).getByRole('radio', { name: 'SoftRestaurant' }));
+    expect(within(dialogo).queryByTestId('pasos-yo-atiendo')).toBeNull();
+    expect(within(dialogo).getByTestId('codigo-enlace')).toHaveTextContent('K7P4-42XQ');
   });
 
   it('Conectar sucursal (INST-02): una descarga que no es https no se enlaza', async () => {
@@ -358,7 +390,11 @@ describe('Sucursales', () => {
           vigenciaSegundos: 1800,
         }),
       'GET /sistema': () =>
-        json(200, { modoDemo: false, colorAcento: null, descargaAgente: 'http://inseguro.test/a.zip' }),
+        json(200, {
+          modoDemo: false,
+          colorAcento: null,
+          descargaAgente: 'http://inseguro.test/a.zip',
+        }),
     });
     montar(`/admin?empresa=${A}`);
     const fila = await screen.findByRole('row', { name: 'Centro' });

@@ -16010,6 +16010,14 @@
           "resultado"
         ]
       },
+      "SistemaPos": {
+        "type": "string",
+        "enum": [
+          "softrestaurant",
+          "yo_atiendo"
+        ],
+        "description": "Con qué punto de venta trabaja la sucursal, deducido de su último heartbeat: `softrestaurant` (agente de Windows) o `yo_atiendo` (POS propio con la extensión integrada, `versionAgente` = `yo-atiendo-X.Y.Z`). Null = todavía no reporta."
+      },
       "ReporteActualizacionVistoDto": {
         "type": "object",
         "properties": {
@@ -16098,6 +16106,15 @@
             "nullable": true,
             "description": "Segundos desde `ultimaLecturaAt`, recortado a ≥ 0. Depende del reloj de la PC del POS: si está adelantado, la lectura parece más reciente de lo que es."
           },
+          "sistemaPos": {
+            "nullable": true,
+            "description": "Con qué punto de venta trabaja la sucursal, deducido de su último heartbeat: `softrestaurant` (agente de Windows) o `yo_atiendo` (POS propio con la extensión integrada, `versionAgente` = `yo-atiendo-X.Y.Z`). Null = todavía no reporta.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SistemaPos"
+              }
+            ]
+          },
           "versionAgente": {
             "type": "string",
             "nullable": true,
@@ -16153,6 +16170,7 @@
           "edadContactoSegundos",
           "ultimaLecturaAt",
           "edadLecturaSegundos",
+          "sistemaPos",
           "versionAgente",
           "versionSr",
           "tamanoCola",
@@ -29202,6 +29220,15 @@
             "type": "string",
             "nullable": true
           },
+          "sistemaPos": {
+            "nullable": true,
+            "description": "Punto de venta deducido del último heartbeat (ver `GET /agentes/estado`).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SistemaPos"
+              }
+            ]
+          },
           "tieneApiKey": {
             "type": "boolean",
             "description": "Tiene API key (el agente se puede instalar)."
@@ -29213,6 +29240,7 @@
           "activo",
           "ultimoContactoAt",
           "versionAgente",
+          "sistemaPos",
           "tieneApiKey"
         ]
       },

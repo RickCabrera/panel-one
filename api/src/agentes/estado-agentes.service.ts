@@ -5,6 +5,7 @@ import { Reloj } from '../comun/reloj';
 import { verificarAlcance } from '../scope/alcance';
 import type { EmpresaScope } from '../scope/empresa-scope';
 import { ScopedPrismaService } from '../scope/scoped-prisma.service';
+import { sistemaPos, type SistemaPos } from './sistema-pos';
 
 export interface EstadoAgenteSucursal {
   sucursalId: string;
@@ -18,6 +19,8 @@ export interface EstadoAgenteSucursal {
   ultimaLecturaAt: string | null;
   /** Ahora − ultimaLecturaAt, en segundos, recortado a ≥ 0 (un reloj del POS adelantado daría negativo). */
   edadLecturaSegundos: number | null;
+  /** El punto de venta de la sucursal, deducido del heartbeat. Null = todavía no reporta. */
+  sistemaPos: SistemaPos | null;
   versionAgente: string | null;
   versionSr: string | null;
   tamanoCola: number | null;
@@ -110,6 +113,7 @@ export class EstadoAgentesService {
         edadContactoSegundos: segundosDesde(ahora, contacto),
         ultimaLecturaAt: estado?.ultimaLecturaAt?.toISOString() ?? null,
         edadLecturaSegundos: segundosDesde(ahora, estado?.ultimaLecturaAt),
+        sistemaPos: sistemaPos(estado?.versionAgente),
         versionAgente: estado?.versionAgente ?? null,
         versionSr: estado?.versionSr ?? null,
         tamanoCola: estado?.tamanoCola ?? null,

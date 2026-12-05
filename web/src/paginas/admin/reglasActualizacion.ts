@@ -11,10 +11,12 @@ export function versionSinCommit(v: string | null): string | null {
 }
 
 export type EstadoActualizacionSucursal =
-  'sin-bandera' | 'sin-version' | 'al-dia' | 'fallo' | 'pendiente';
+  'no-aplica' | 'sin-bandera' | 'sin-version' | 'al-dia' | 'fallo' | 'pendiente';
 
 /** En qué va la actualización de UNA sucursal, a partir de su fila del estado de agentes. */
 export function estadoActualizacion(f: EstadoAgenteSucursal): EstadoActualizacionSucursal {
+  // Yo Atiendo no corre el agente de Windows: se actualiza con su propio instalador.
+  if (f.sistemaPos === 'yo_atiendo') return 'no-aplica';
   if (!f.actualizacionAutomatica) return 'sin-bandera';
   if (f.versionObjetivo === null) return 'sin-version';
   if (versionSinCommit(f.versionAgente) === f.versionObjetivo) return 'al-dia';

@@ -21,6 +21,7 @@ import {
 
 import { PASSWORD_MAX, PASSWORD_MIN } from '../../auth/dto/password.dto';
 import { ESTADOS_EFECTIVOS, type EstadoEfectivo, type EstadoPagoMes } from '../membresia';
+import { SISTEMAS_POS, type SistemaPos } from '../../agentes/sistema-pos';
 
 const NOMBRE_MAX = 120;
 /** Dinero: hasta 10 enteros y 2 decimales, en texto (nunca float). */
@@ -298,6 +299,14 @@ export class SucursalClienteDto {
 
   @ApiProperty({ type: String, nullable: true })
   versionAgente!: string | null;
+
+  @ApiProperty({
+    enum: SISTEMAS_POS,
+    enumName: 'SistemaPos',
+    nullable: true,
+    description: 'Punto de venta deducido del último heartbeat (ver `GET /agentes/estado`).',
+  })
+  sistemaPos!: SistemaPos | null;
 
   @ApiProperty({ description: 'Tiene API key (el agente se puede instalar).' })
   tieneApiKey!: boolean;

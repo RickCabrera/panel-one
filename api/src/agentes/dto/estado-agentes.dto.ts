@@ -3,6 +3,7 @@ import { IsUUID } from 'class-validator';
 
 import type { EstadoAgenteSucursal } from '../estado-agentes.service';
 import { ReporteActualizacionVistoDto } from './actualizacion.dto';
+import { SISTEMAS_POS, type SistemaPos } from '../sistema-pos';
 
 export class EstadoAgentesQueryDto {
   @ApiProperty({ format: 'uuid', description: 'Fuera del alcance del usuario = 404.' })
@@ -57,6 +58,17 @@ export class EstadoAgenteSucursalDto implements EstadoAgenteSucursal {
       'si está adelantado, la lectura parece más reciente de lo que es.',
   })
   edadLecturaSegundos!: number | null;
+
+  @ApiProperty({
+    enum: SISTEMAS_POS,
+    enumName: 'SistemaPos',
+    nullable: true,
+    description:
+      'Con qué punto de venta trabaja la sucursal, deducido de su último heartbeat: ' +
+      '`softrestaurant` (agente de Windows) o `yo_atiendo` (POS propio con la extensión integrada, ' +
+      '`versionAgente` = `yo-atiendo-X.Y.Z`). Null = todavía no reporta.',
+  })
+  sistemaPos!: SistemaPos | null;
 
   @ApiProperty({ type: String, nullable: true, example: '0.1.0' })
   versionAgente!: string | null;
