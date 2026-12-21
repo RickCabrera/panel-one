@@ -13,7 +13,8 @@ import isotipo from '../../landing/marca/isotipo-app.svg';
 import '../navidad/navidad.css';
 
 const ACENTO = '#e3cba8';
-const FONDO = '#1e0e24';
+// UI-07: el intro va sobre el negro «Noche» con el degradado violeta del login.
+const FONDO = 'linear-gradient(160deg, #08070b 0%, #0b0910 45%, #1f1535 100%)';
 const CLAVE_NIEVE = 'yocontrolo.navidad.nieve';
 const CLAVE_INTRO = 'yocontrolo.landing.intro';
 

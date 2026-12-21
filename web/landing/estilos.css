@@ -3,10 +3,10 @@
  * lee completa sin JS. La CSP de Caddy (`style-src 'self'`) prohíbe estilos inline: nada de
  * atributos `style=""`; lo que mueve el JS va por CSSOM.
  *
- * Marca: morado #2C1533 de fondo, arena #E3CBA8 como color de marca sobre morado, violeta
- * #6D3FC0 para lo interactivo sobre claro. Los pares texto/fondo de abajo pasan AA (4.5:1):
- * arena/morado 9.6, blanco/violeta 6.6, morado/#F7F5FB 14.9, --tinta-suave/#F7F5FB 7.4,
- * lavanda/morado 7.3, violeta/#F7F5FB 6.1.
+ * Marca (UI-07 «Noche», igual que el login): casi negro #0B0910 con degradados violeta,
+ * arena #E3CBA8 para la marca y los títulos, violeta #6D3FC0 para lo interactivo. Los pares
+ * texto/fondo pasan AA (4.5:1): arena/#0B0910 12.6, tinta-suave #CDC6D9/#16121E 10.9,
+ * lavanda/#0B0910 8.9, blanco/violeta 6.6, #0B0910/arena 12.6.
  */
 @font-face {
   font-family: 'Lilita One';
@@ -33,24 +33,34 @@
 }
 
 :root {
-  --morado: #2c1533;
-  --morado-hondo: #1e0e24;
-  --morado-alto: #3a1f45;
-  --borde: #4a2b58;
+  /* UI-07 · «Noche» en la landing: la misma paleta que el login y el panel (paleta.ts,
+     NOCHE_OSCURO). Los nombres viejos se quedan para no tocar cada regla: «morado» ya es el
+     casi negro de la marca y las secciones «claras» ahora son negro con tinte violeta. */
+  --morado: #0b0910;
+  --morado-hondo: #08070b;
+  --morado-alto: #1f1a29;
+  --borde: #2a2436;
   --arena: #e3cba8;
   --arena-viva: #f0dcbd;
   --lavanda: #b9a3e8;
   --violeta: #6d3fc0;
   --violeta-hover: #7e52d1;
-  --claro: #f7f5fb;
-  --lavanda-clara: #eee8f8;
-  --tinta: #2c1533;
-  --tinta-suave: #5b4a63;
-  --linea-clara: #ddd3ea;
+  --claro: #0b0910;
+  --lavanda-clara: #110d18;
+  --tinta: #f5f2f8;
+  --tinta-suave: #cdc6d9;
+  --linea-clara: #2a2436;
   --coral: #f2a07b;
   --verde: #9fd9a8;
-  --peligro: #b42318;
-  --exito: #1e6b3a;
+  --peligro: #ffb4ac;
+  --exito: #8ee6b4;
+  /* Lo nuevo de «Noche»: el vidrio y el resplandor violeta del login. */
+  --superficie: #16121e;
+  --vidrio: #16121ebf;
+  --vidrio-borde: #ffffff17;
+  --vidrio-brillo: #ffffff12;
+  --resplandor: #6d3fc040;
+  --hero-inicio: #1f1535;
   --display: 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
   --texto: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --radio: 14px;
@@ -1374,5 +1384,238 @@ textarea {
   }
   .pie-nav {
     justify-content: flex-start;
+  }
+}
+
+/* --- UI-07 · «Noche»: degradados, vidrio y movimiento ------------------------------------ */
+/* El fondo de toda la página es el del login: negro de marca con un degradado violeta que sube
+   en diagonal, y dos halos de resplandor fijos detrás (CSS puro, sin imágenes). Las secciones
+   son casi transparentes para que el degradado corra de arriba abajo sin cortes. */
+body {
+  background: linear-gradient(
+      160deg,
+      var(--morado-hondo) 0%,
+      var(--morado) 45%,
+      var(--hero-inicio) 100%
+    )
+    fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(56rem 36rem at 88% -8%, var(--resplandor), transparent 70%),
+    radial-gradient(44rem 32rem at 8% 108%, var(--resplandor), transparent 70%),
+    radial-gradient(30rem 22rem at 50% 55%, #6d3fc01a, transparent 70%);
+  animation: aurora 22s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(2%, -2%, 0) scale(1.02);
+  }
+}
+
+.cabecera {
+  background: rgb(8 7 11 / 0.72);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom-color: var(--vidrio-borde);
+}
+
+.hero {
+  background:
+    radial-gradient(60rem 40rem at 85% 20%, #6d3fc033, transparent 60%),
+    radial-gradient(40rem 30rem at 10% 90%, #e3cba80d, transparent 65%);
+}
+
+/* El título del hero con un brillo de arena que cruza despacio. */
+.hero h1 {
+  background: linear-gradient(
+    100deg,
+    var(--arena) 0%,
+    var(--arena) 40%,
+    #fff4e2 50%,
+    var(--arena) 60%,
+    var(--arena) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brillo-titulo 7s ease-in-out infinite;
+}
+
+@keyframes brillo-titulo {
+  0%,
+  35% {
+    background-position: 100% 0;
+  }
+  70%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.seccion-oscura,
+.seccion-clara {
+  background: transparent;
+}
+
+.seccion-honda,
+.seccion-lavanda {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(8 7 11 / 0.55) 18%,
+    rgb(8 7 11 / 0.55) 82%,
+    transparent
+  );
+}
+
+.seccion-clara h2,
+.seccion-lavanda h2 {
+  color: var(--arena);
+}
+
+.seccion-clara :focus-visible,
+.seccion-lavanda :focus-visible,
+.formulario :focus-visible {
+  outline-color: var(--lavanda);
+}
+
+/* Vidrio: las tarjetas son la superficie translúcida del panel, con borde claro de 1 px y un
+   brillo arriba; al pasar el ratón suben un poco y se encienden con un halo violeta. */
+.caja,
+.mesas,
+.sucursales,
+.plan,
+.formulario,
+.cuenta {
+  background-color: var(--vidrio);
+  background-image: linear-gradient(to bottom, var(--vidrio-brillo), transparent 3rem);
+  border: 1px solid var(--vidrio-borde);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+.plan,
+.mesa,
+.beneficios li {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.plan:hover,
+.mesa:hover {
+  transform: translateY(-4px);
+  border-color: #6d3fc080;
+  box-shadow:
+    0 0 0 1px #6d3fc040,
+    0 24px 60px -20px #6d3fc066;
+}
+
+.plan-destacado {
+  background-color: #1f1535e6;
+  background-image:
+    linear-gradient(160deg, #6d3fc040, transparent 55%),
+    linear-gradient(to bottom, var(--vidrio-brillo), transparent 3rem);
+  border-color: #6d3fc099;
+  box-shadow:
+    0 0 0 1px #6d3fc059,
+    0 30px 70px -25px #6d3fc080;
+}
+
+.plan-alcance,
+summary::after {
+  color: var(--lavanda);
+}
+
+.incluye li::before {
+  border-color: var(--lavanda);
+}
+
+summary::after {
+  background: var(--morado-alto);
+}
+
+.celular {
+  background: var(--superficie);
+  box-shadow:
+    0 0 0 1px var(--vidrio-borde),
+    0 40px 80px -30px #6d3fc073;
+}
+
+.pasos li::before {
+  background: linear-gradient(145deg, var(--violeta), #3d1c4f);
+  box-shadow: 0 10px 30px -10px #6d3fc0aa;
+}
+
+/* El ticket sigue siendo papel arena: su texto secundario vuelve a ser oscuro. */
+.t-mesero {
+  color: #5b4a63;
+}
+
+input,
+select,
+textarea {
+  background: var(--superficie);
+  border-color: var(--borde);
+  color: var(--tinta);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--violeta);
+  box-shadow: 0 0 0 3px #6d3fc040;
+}
+
+.pie {
+  background: rgb(8 7 11 / 0.8);
+  border-top-color: var(--vidrio-borde);
+}
+
+/* Botones con un poco de vida: el violeta se enciende y el arena brilla al pasar. */
+.boton-violeta:hover,
+.formulario .boton-arena:hover {
+  box-shadow: 0 10px 30px -8px #6d3fc0b3;
+}
+
+.boton-arena:hover {
+  box-shadow: 0 10px 30px -10px #e3cba880;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .hero h1 {
+    animation: none;
+  }
+  .plan:hover,
+  .mesa:hover {
+    transform: none;
+  }
+}
+
+/* Sin backdrop-filter el vidrio sería translúcido sin difuminar: va sólido. */
+@supports not (backdrop-filter: blur(1px)) {
+  .caja,
+  .mesas,
+  .sucursales,
+  .plan,
+  .formulario,
+  .cuenta {
+    background-color: var(--superficie);
   }
 }
