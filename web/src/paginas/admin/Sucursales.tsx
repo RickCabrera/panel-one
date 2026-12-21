@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 
 import type { Empresa, Sucursal } from '../../api/tipos';
 import { useSucursales } from '../../filtros/alcance';
@@ -15,7 +15,9 @@ type Abierto =
   | { tipo: 'editar'; sucursal: Sucursal }
   | { tipo: 'conectar'; sucursal: Sucursal }
   | { tipo: 'confirmar-key'; sucursal: Sucursal }
-  | { tipo: 'key'; sucursal: Sucursal; apiKey: string };
+  | { tipo: 'key'; sucursal: Sucursal; apiKey: string }
+  | { tipo: 'confirmar-cuentanos'; sucursal: Sucursal }
+  | { tipo: 'cuentanos'; sucursal: Sucursal; llave: string };
 
 /**
  * Sucursales de la empresa del alcance (F1-060): alta, edición, baja/reactivación,
@@ -113,6 +115,13 @@ export function Sucursales({ empresa }: { empresa: Empresa }) {
                     >
                       API key del agente
                     </button>
+                    <button
+                      type="button"
+                      className={CLASE_BOTON}
+                      onClick={() => setAbierto({ tipo: 'confirmar-cuentanos', sucursal: s })}
+                    >
+                      Llave para Cuéntanos
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -138,6 +147,31 @@ export function Sucursales({ empresa }: { empresa: Empresa }) {
         <MostrarKey
           sucursal={abierto.sucursal}
           apiKey={abierto.apiKey}
+          onCerrar={() => setAbierto(null)}
+        />
+      )}
+      {abierto?.tipo === 'confirmar-cuentanos' && (
+        <ConfirmarLlaveCuentanos
+          sucursal={abierto.sucursal}
+          onCerrar={() => setAbierto(null)}
+          onEmitida={(llave) =>
+            setAbierto({ tipo: 'cuentanos', sucursal: abierto.sucursal, llave })
+          }
+        />
+      )}
+      {abierto?.tipo === 'cuentanos' && (
+        <MostrarKey
+          sucursal={abierto.sucursal}
+          apiKey={abierto.llave}
+          titulo={`Llave para Cuéntanos · ${abierto.sucursal.nombre}`}
+          etiqueta="Llave de Cuéntanos"
+          nota={
+            <p>
+              En Cuéntanos: Puntos → Premios y configuración → Conexión con SoftRestaurant. Pega la
+              dirección <strong className="font-mono">{`${window.location.origin}/api`}</strong> y
+              esta llave. Solo sirve para leer las cuentas de las mesas de esta sucursal.
+            </p>
+          }
           onCerrar={() => setAbierto(null)}
         />
       )}
@@ -339,10 +373,16 @@ function MostrarKey({
   sucursal,
   apiKey,
   onCerrar,
+  titulo,
+  etiqueta = 'API key',
+  nota,
 }: {
   sucursal: Sucursal;
   apiKey: string;
   onCerrar: () => void;
+  titulo?: string;
+  etiqueta?: string;
+  nota?: ReactNode;
 }) {
   const [copiada, setCopiada] = useState<boolean | null>(null);
 
@@ -356,13 +396,17 @@ function MostrarKey({
   }
 
   return (
-    <Dialogo titulo={`API key de ${sucursal.nombre}`} onCerrar={onCerrar} cerrable={false}>
+    <Dialogo
+      titulo={titulo ?? `API key de ${sucursal.nombre}`}
+      onCerrar={onCerrar}
+      cerrable={false}
+    >
       <div className="space-y-3 text-sm">
         <p className="font-medium text-aviso">
           Cópiala ahora: no se volverá a mostrar. Si la pierdes, hay que generar otra.
         </p>
         <label className="block">
-          <span className="text-tinta-suave">API key</span>
+          <span className="text-tinta-suave">{etiqueta}</span>
           <input
             readOnly
             value={apiKey}
@@ -370,6 +414,7 @@ function MostrarKey({
             className={`${CLASE_INPUT} font-mono`}
           />
         </label>
+        {nota}
         {copiada === true && <p role="status">Copiada al portapapeles.</p>}
         {copiada === false && (
           <p role="alert" className="text-peligro">
@@ -382,6 +427,60 @@ function MostrarKey({
           </button>
           <button type="button" className={CLASE_PRIMARIO} onClick={onCerrar}>
             Ya la copié, cerrar
+          </button>
+        </div>
+      </div>
+    </Dialogo>
+  );
+}
+
+/**
+ * Llave de solo lectura para Cuéntanos (encuestas y puntos por consumo): con ella Cuéntanos lee
+ * las cuentas de una mesa para dar puntos según lo que consumió el comensal.
+ */
+function ConfirmarLlaveCuentanos({
+  sucursal,
+  onCerrar,
+  onEmitida,
+}: {
+  sucursal: Sucursal;
+  onCerrar: () => void;
+  onEmitida: (llave: string) => void;
+}) {
+  const accion = useAccion();
+
+  async function generar() {
+    const r = await accion.correr(() => api.rotarLlaveCuentanos(sucursal.id));
+    if (r.ok) onEmitida(r.valor.llave);
+  }
+
+  return (
+    <Dialogo titulo={`Llave para Cuéntanos · ${sucursal.nombre}`} onCerrar={onCerrar}>
+      <div className="space-y-3 text-sm">
+        <p>
+          Cuéntanos usa esta llave para leer las cuentas de las mesas de esta sucursal y dar puntos
+          según lo que consumió cada comensal. Solo lectura: no cambia nada en SoftRestaurant.
+        </p>
+        <p>
+          <strong>Si ya había una, deja de servir en este momento</strong> y hay que pegar la nueva
+          en Cuéntanos.
+        </p>
+        {accion.error && (
+          <p role="alert" className="text-peligro">
+            {accion.error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <button type="button" className={CLASE_BOTON} onClick={onCerrar}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className={CLASE_PRIMARIO}
+            disabled={accion.enCurso}
+            onClick={() => void generar()}
+          >
+            Generar llave
           </button>
         </div>
       </div>

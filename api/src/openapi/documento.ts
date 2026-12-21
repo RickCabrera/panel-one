@@ -5,6 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 
 import { SEGURIDAD_AGENTE } from '../agentes/decoradores';
+import { SEGURIDAD_CUENTANOS } from '../integraciones/integracion-cuentanos.controller';
 import { AppModule } from '../app.module';
 import { COOKIE_REFRESH } from '../config/auth.config';
 
@@ -22,6 +23,7 @@ export function construirDocumento(app: INestApplication): OpenAPIObject {
     .addBearerAuth()
     .addCookieAuth(COOKIE_REFRESH)
     .addApiKey({ type: 'apiKey', in: 'header', name: 'X-Api-Key' }, SEGURIDAD_AGENTE)
+    .addApiKey({ type: 'apiKey', in: 'header', name: 'X-Cuentanos-Key' }, SEGURIDAD_CUENTANOS)
     .build();
   return SwaggerModule.createDocument(app, config);
 }

@@ -87,6 +87,10 @@ model Sucursal {
   // tiene que ser un hash determinista (SHA-256 de una key de alta entropía)
   // para poder buscar por igualdad; argon2 lleva sal y no sirve para eso.
   apiKeyHash              String?  @unique @map("api_key_hash")
+  // Integración con Cuéntanos (puntos por consumo): hash SHA-256 de la llave de SOLO LECTURA con
+  // la que Cuéntanos consulta las cuentas de una mesa (`GET /integraciones/cuentanos/cuentas`).
+  // Nula = la sucursal no tiene la integración. Misma regla que `api_key_hash`: hash determinista.
+  cuentanosKeyHash        String?  @unique @map("cuentanos_key_hash")
   activo                  Boolean  @default(true)
   // F2-143: la bandera del rollout gradual. Con ella, el agente de la sucursal toma la
   // versión vigente del canal (`versiones_agente`) solo. Nace APAGADA: migrar no

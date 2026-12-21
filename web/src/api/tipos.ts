@@ -89,6 +89,12 @@ export interface EditarEmpresa {
   activo?: boolean;
 }
 
+/** `LlaveCuentanosDto` de `POST /sucursales/:id/cuentanos/llave`: la llave en claro, UNA sola vez. */
+export interface LlaveCuentanos {
+  sucursalId: string;
+  llave: string;
+}
+
 /** `ApiKeyEmitidaDto` de `POST /sucursales/:id/api-key`: la key en claro, UNA sola vez. */
 export interface ApiKeyEmitida {
   sucursalId: string;

@@ -15,6 +15,7 @@ import { InventarioModule } from './inventario/inventario.module';
 import { AuditoriaModule } from './comun/auditoria';
 import { RelojModule } from './comun/reloj';
 import { IngestaModule } from './ingesta/ingesta.module';
+import { IntegracionesModule } from './integraciones/integraciones.module';
 import { MesasModule } from './mesas/mesas.module';
 import { OnboardingModule } from './onboarding/onboarding.module';
 import { OrganizacionModule } from './organizacion/organizacion.module';
@@ -36,6 +37,7 @@ import { VentasModule } from './ventas/ventas.module';
     AuthModule,
     AgentesModule,
     IngestaModule,
+    IntegracionesModule,
     VentasModule,
     MesasModule,
     OrganizacionModule,

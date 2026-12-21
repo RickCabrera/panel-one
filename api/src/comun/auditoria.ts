@@ -10,6 +10,9 @@ export type AccionAuditada =
   | 'sucursal.crear'
   | 'sucursal.editar'
   | 'sucursal.rotar_api_key'
+  // Integración con Cuéntanos: la llave de solo lectura de una sucursal.
+  | 'sucursal.rotar_llave_cuentanos'
+  | 'sucursal.revocar_llave_cuentanos'
   // Instalador de un clic: el código de enlace de una sucursal (la key se rota al canjearlo).
   | 'sucursal.codigo_enlace'
   | 'usuario.crear'
