@@ -1200,6 +1200,7 @@ describe('Contrato OpenAPI', () => {
         '/inventario/traspasos/{id}/cancelar',
         // F2-125: recetas (ingesta del agente) y consumo teórico.
         '/ingesta/recetas',
+        '/integraciones/cuentanos/cuentas',
         '/inventario/recetas',
         '/inventario/consumo-teorico',
         // F2-126: compras (ingesta del agente y lectura), gastos (dato propio) y utilidad.
@@ -1241,6 +1242,8 @@ describe('Contrato OpenAPI', () => {
         '/sucursales/{id}/actualizacion-automatica',
         '/sucursales/{id}/api-key',
         '/sucursales/{id}/codigo-enlace',
+        '/sucursales/{id}/cuentanos',
+        '/sucursales/{id}/cuentanos/llave',
         '/sistema',
         '/ventas/comparativo-sucursales',
         '/ventas/formas-pago',
