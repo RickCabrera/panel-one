@@ -5,8 +5,9 @@
  *
  * Marca (UI-07 «Noche», igual que el login): casi negro #0B0910 con degradados violeta,
  * arena #E3CBA8 para la marca y los títulos, violeta #6D3FC0 para lo interactivo. Los pares
- * texto/fondo pasan AA (4.5:1): arena/#0B0910 12.6, tinta-suave #CDC6D9/#16121E 10.9,
- * lavanda/#0B0910 8.9, blanco/violeta 6.6, #0B0910/arena 12.6.
+ * texto/fondo pasan AA (4.5:1), medidos sobre el peor fondo (#1F1535 con los halos): arena 8.45,
+ * tinta-suave #CDC6D9 8.0 (11.1 sobre #16121E), lavanda 5.98, blanco/violeta 6.7, #5B4A63 sobre
+ * el ticket arena 5.13. El borde de los campos (#6A5F80) pasa 3:1 contra su fondo.
  */
 @font-face {
   font-family: 'Lilita One';
@@ -1508,22 +1509,21 @@ body::before {
   box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
-.plan,
-.mesa,
-.beneficios li {
+.plan {
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
 
-.plan:hover,
-.mesa:hover {
-  transform: translateY(-4px);
-  border-color: #6d3fc080;
-  box-shadow:
-    0 0 0 1px #6d3fc040,
-    0 24px 60px -20px #6d3fc066;
+@media (hover: hover) {
+  .plan:hover {
+    transform: translateY(-4px);
+    border-color: #6d3fc080;
+    box-shadow:
+      0 0 0 1px #6d3fc040,
+      0 24px 60px -20px #6d3fc066;
+  }
 }
 
 .plan-destacado {
@@ -1557,6 +1557,10 @@ summary::after {
     0 40px 80px -30px #6d3fc073;
 }
 
+.pasos::before {
+  border-color: #433b52;
+}
+
 .pasos li::before {
   background: linear-gradient(145deg, var(--violeta), #3d1c4f);
   box-shadow: 0 10px 30px -10px #6d3fc0aa;
@@ -1570,8 +1574,8 @@ summary::after {
 input,
 select,
 textarea {
-  background: var(--superficie);
-  border-color: var(--borde);
+  background: var(--morado);
+  border-color: #6a5f80;
   color: var(--tinta);
 }
 
@@ -1597,13 +1601,18 @@ textarea:focus {
   box-shadow: 0 10px 30px -10px #e3cba880;
 }
 
+@media (max-width: 760px) {
+  body::before {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before,
   .hero h1 {
     animation: none;
   }
-  .plan:hover,
-  .mesa:hover {
+  .plan:hover {
     transform: none;
   }
 }
