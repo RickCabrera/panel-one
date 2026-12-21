@@ -7,6 +7,7 @@ import type {
   AltaGuiada,
   AltaGuiadaHecha,
   ApiKeyEmitida,
+  LlaveCuentanos,
   Arranque,
   CodigoEnlaceEmitido,
   CrearSucursal,
@@ -93,6 +94,9 @@ export const api = {
       `/sucursales/${sucursalId}/actualizacion-automatica`,
       { method: 'PUT', body: { activa } },
     ),
+  // Integración con Cuéntanos (puntos por consumo): la llave de solo lectura de la sucursal.
+  rotarLlaveCuentanos: (sucursalId: string) =>
+    pedir<LlaveCuentanos>(`/sucursales/${sucursalId}/cuentanos/llave`, { method: 'POST' }),
   rotarApiKey: (sucursalId: string) =>
     pedir<ApiKeyEmitida>(`/sucursales/${sucursalId}/api-key`, { method: 'POST' }),
   // Instalador de un clic: el código vive sólo en el estado del diálogo que lo muestra.

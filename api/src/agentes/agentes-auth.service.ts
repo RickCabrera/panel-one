@@ -25,4 +25,20 @@ export class AgentesAuthService {
     }
     return { sucursalId: sucursal.id, empresaId: sucursal.empresaId };
   }
+
+  /**
+   * Integración con Cuéntanos: la sucursal dueña del hash de su llave de SOLO LECTURA, con la
+   * misma regla que la del agente (sucursal y empresa activas, si no `null`). Vive aquí por la
+   * misma razón: se busca antes de saber de qué empresa es el request.
+   */
+  async resolverCuentanosPorHash(keyHash: string): Promise<AgenteAutenticado | null> {
+    const sucursal = await this.prisma.sucursal.findUnique({
+      where: { cuentanosKeyHash: keyHash },
+      select: { id: true, empresaId: true, activo: true, empresa: { select: { activo: true } } },
+    });
+    if (!sucursal || !sucursal.activo || !sucursal.empresa.activo) {
+      return null;
+    }
+    return { sucursalId: sucursal.id, empresaId: sucursal.empresaId };
+  }
 }

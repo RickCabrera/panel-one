@@ -1625,6 +1625,225 @@
         ]
       }
     },
+    "/sucursales/{id}/cuentanos": {
+      "get": {
+        "operationId": "SucursalCuentanosController_estado",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "La sucursal no existe o es de otra empresa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "¿La sucursal tiene conectada la integración con Cuéntanos?",
+        "tags": [
+          "integraciones"
+        ]
+      }
+    },
+    "/sucursales/{id}/cuentanos/llave": {
+      "post": {
+        "description": "La llave se devuelve UNA sola vez. Rotar invalida la anterior de inmediato.",
+        "operationId": "SucursalCuentanosController_rotar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlaveCuentanosDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La sucursal no existe o es de otra empresa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Genera (o rota) la llave de solo lectura con la que Cuéntanos lee las cuentas de una mesa.",
+        "tags": [
+          "integraciones"
+        ]
+      },
+      "delete": {
+        "operationId": "SucursalCuentanosController_revocar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "La sucursal no existe o es de otra empresa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quita la integración con Cuéntanos: la llave deja de servir.",
+        "tags": [
+          "integraciones"
+        ]
+      }
+    },
+    "/integraciones/cuentanos/cuentas": {
+      "get": {
+        "description": "Solo lectura, con `X-Cuentanos-Key`. La sucursal sale de la llave. Devuelve las cuentas cobradas o canceladas en el rango cuyo nombre contiene la mesa (incluye las divididas, \"15-A\"), con total, comensales y pagos, y las cuentas abiertas de esa mesa.",
+        "operationId": "CuentanosController_cuentas",
+        "parameters": [
+          {
+            "name": "mesa",
+            "required": true,
+            "in": "query",
+            "description": "Mesa tal como la escribió el mesero (o la del QR).",
+            "schema": {
+              "example": "15",
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": true,
+            "in": "query",
+            "description": "Inicio del rango (por cierre de la cuenta), UTC.",
+            "schema": {
+              "example": "2026-12-20T08:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": true,
+            "in": "query",
+            "description": "Fin del rango, UTC. Máximo 48 h después de `desde`.",
+            "schema": {
+              "example": "2026-12-21T08:00:00.000Z",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentasMesaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Mesa vacía o rango inválido (máximo 48 h).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin llave, llave desconocida o revocada, o sucursal inactiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cuentanos": []
+          }
+        ],
+        "summary": "Cuentas de una mesa (para los puntos por consumo de Cuéntanos).",
+        "tags": [
+          "integraciones"
+        ]
+      }
+    },
     "/ventas/resumen": {
       "get": {
         "description": "Cache de 15 s por usuario-alcance y filtro.",
@@ -15729,6 +15948,11 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-Api-Key"
+      },
+      "cuentanos": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Cuentanos-Key"
       }
     },
     "schemas": {
@@ -17950,6 +18174,150 @@
           "sinCambios",
           "obsoletas",
           "rechazadas"
+        ]
+      },
+      "LlaveCuentanosDto": {
+        "type": "object",
+        "properties": {
+          "sucursalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "llave": {
+            "type": "string",
+            "example": "ycq_3q2-7wXz...",
+            "description": "La llave en claro. Se muestra SÓLO en esta respuesta: en la base queda su hash. Se pega en Cuéntanos (Puntos → Premios y configuración → Conexión con SoftRestaurant)."
+          }
+        },
+        "required": [
+          "sucursalId",
+          "llave"
+        ]
+      },
+      "PagoCuentanosDto": {
+        "type": "object",
+        "properties": {
+          "forma": {
+            "type": "string",
+            "example": "EFECTIVO"
+          },
+          "monto": {
+            "type": "string",
+            "example": "400.00"
+          }
+        },
+        "required": [
+          "forma",
+          "monto"
+        ]
+      },
+      "CuentaCuentanosDto": {
+        "type": "object",
+        "properties": {
+          "folio": {
+            "type": "string",
+            "example": "4521",
+            "description": "Folio del ticket."
+          },
+          "mesa": {
+            "type": "string",
+            "example": "15-A",
+            "nullable": true
+          },
+          "abiertoAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cerradoAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "comensales": {
+            "type": "number",
+            "nullable": true,
+            "description": "Comensales (nulo = SR no lo reportó)."
+          },
+          "total": {
+            "type": "string",
+            "example": "1240.00",
+            "description": "Total de la cuenta, sin propina."
+          },
+          "propina": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "cancelado": {
+            "type": "boolean"
+          },
+          "pagos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagoCuentanosDto"
+            }
+          }
+        },
+        "required": [
+          "folio",
+          "abiertoAt",
+          "total",
+          "propina",
+          "cancelado",
+          "pagos"
+        ]
+      },
+      "CuentaAbiertaCuentanosDto": {
+        "type": "object",
+        "properties": {
+          "mesa": {
+            "type": "string",
+            "nullable": true
+          },
+          "folio": {
+            "type": "string",
+            "nullable": true
+          },
+          "abiertoAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "string",
+            "example": "350.50"
+          }
+        },
+        "required": [
+          "abiertoAt",
+          "total"
+        ]
+      },
+      "CuentasMesaDto": {
+        "type": "object",
+        "properties": {
+          "cuentas": {
+            "description": "Cuentas cobradas o canceladas en el rango.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuentaCuentanosDto"
+            }
+          },
+          "abiertas": {
+            "description": "Cuentas abiertas de esa mesa (último snapshot).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuentaAbiertaCuentanosDto"
+            }
+          },
+          "snapshotAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Cuándo se capturó el snapshot de mesas."
+          }
+        },
+        "required": [
+          "cuentas",
+          "abiertas"
         ]
       },
       "DescuentosDto": {
