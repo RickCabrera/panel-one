@@ -39,7 +39,12 @@ export class AgenteController {
         select: { id: true, nombre: true, zonaHoraria: true },
       }),
     );
-    return { sucursalId: sucursal.id, nombre: sucursal.nombre, zonaHoraria: sucursal.zonaHoraria };
+    return {
+      sucursalId: sucursal.id,
+      nombre: sucursal.nombre,
+      zonaHoraria: sucursal.zonaHoraria,
+      aceptaTransferencia: true,
+    };
   }
 
   @Get('version')

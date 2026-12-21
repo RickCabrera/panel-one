@@ -48,6 +48,7 @@ export function leerVista(parametros: URLSearchParams): VistaTurnos {
 export const TEXTO_CONCEPTO: Record<ConceptoCuadre, string> = {
   efectivo: 'Efectivo',
   tarjeta: 'Tarjeta',
+  transferencia: 'Transferencia',
   vales: 'Vales',
   credito: 'Crédito',
   total: 'Total',

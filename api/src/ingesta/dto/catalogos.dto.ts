@@ -247,18 +247,19 @@ export class RegistroFormaPagoDto {
     type: 'integer',
     nullable: true,
     minimum: 1,
-    maximum: 4,
+    maximum: 5,
     example: 1,
     description:
-      '`formasdepago.tipo` de SR: 1 efectivo, 2 tarjeta, 3 vales, 4 otros. Nulo o ausente = la ' +
-      'instalación no tiene la columna (o trae otro valor): la forma NO se clasifica y sigue ' +
-      'contando como `otro` y saliendo en `sinCatalogo`. Cualquier otra cosa que no sea un ' +
-      'entero 1–4 o nulo = 400 para la página entera (el agente nunca la manda).',
+      '`formasdepago.tipo` de SR: 1 efectivo, 2 tarjeta, 3 vales, 4 otros; 5 transferencia es ' +
+      'extensión de Yo Atiendo (SR nunca lo manda). Nulo o ausente = la instalación no tiene la ' +
+      'columna (o trae otro valor): la forma NO se clasifica y sigue contando como `otro` y ' +
+      'saliendo en `sinCatalogo`. Cualquier otra cosa que no sea un entero 1–5 o nulo = 400 ' +
+      'para la página entera (el agente nunca la manda).',
   })
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(4)
+  @Max(5)
   tipo?: number | null;
 }
 
@@ -301,7 +302,7 @@ export class PaginaCatalogoDto {
       '(PAG-01) y `RegistroCatalogoDto` para grupos, meseros, áreas, canales, unidades, ' +
       'grupos_insumo, almacenes y proveedores. Cada registro se valida aparte: uno inválido (o con ' +
       'un campo que su catálogo no tiene) se rechaza solo y los demás se guardan. Única excepción: ' +
-      'un `tipo` de formas_pago que no sea entero 1–4 o nulo es 400 para la página entera.',
+      'un `tipo` de formas_pago que no sea entero 1–5 o nulo es 400 para la página entera.',
   })
   @IsArray()
   @ArrayMinSize(1)

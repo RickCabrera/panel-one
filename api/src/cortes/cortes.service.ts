@@ -62,7 +62,7 @@ export interface ListaCortes {
 }
 
 export interface RenglonCuadre {
-  concepto: 'efectivo' | 'tarjeta' | 'vales' | 'credito' | 'total';
+  concepto: 'efectivo' | 'tarjeta' | 'transferencia' | 'vales' | 'credito' | 'total';
   declarado: string;
   /** Lo cobrado en el turno por esa forma; null si SR declara un concepto sin forma equivalente. */
   cobrado: string | null;
@@ -97,6 +97,7 @@ type TurnoLeido = {
   declaradoTarjeta: Prisma.Decimal;
   declaradoVales: Prisma.Decimal;
   declaradoCredito: Prisma.Decimal;
+  declaradoTransferencia: Prisma.Decimal;
 };
 
 const SELECCION_TURNO = {
@@ -111,6 +112,7 @@ const SELECCION_TURNO = {
   declaradoTarjeta: true,
   declaradoVales: true,
   declaradoCredito: true,
+  declaradoTransferencia: true,
 } as const;
 
 interface SucursalLeida {
@@ -301,7 +303,8 @@ export class CortesService {
     const declaradoTotal = t.declaradoEfectivo
       .plus(t.declaradoTarjeta)
       .plus(t.declaradoVales)
-      .plus(t.declaradoCredito);
+      .plus(t.declaradoCredito)
+      .plus(t.declaradoTransferencia);
     const renglon = (
       concepto: RenglonCuadre['concepto'],
       declarado: Prisma.Decimal,
@@ -342,6 +345,7 @@ export class CortesService {
       cuadre: [
         renglon('efectivo', t.declaradoEfectivo, montoForma(FormaPago.efectivo)),
         renglon('tarjeta', t.declaradoTarjeta, montoForma(FormaPago.tarjeta)),
+        renglon('transferencia', t.declaradoTransferencia, montoForma(FormaPago.transferencia)),
         renglon('vales', t.declaradoVales, null),
         renglon('credito', t.declaradoCredito, null),
         renglon('total', declaradoTotal, pesos(formas.total)),

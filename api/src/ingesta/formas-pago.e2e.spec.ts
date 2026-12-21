@@ -111,10 +111,10 @@ describe('Catálogo de formas de pago desde SR (e2e, PAG-01)', () => {
     await prisma.$disconnect();
   });
 
-  describe('validación: el tipo es entero 1-4 o nulo; lo demás es 400 y no escribe', () => {
+  describe('validación: el tipo es entero 1-5 o nulo; lo demás es 400 y no escribe', () => {
     it.each([
       ['cero', 0],
-      ['cinco', 5],
+      ['seis', 6],
       ['decimal', 2.5],
       ['texto', '2'],
       ['booleano', true],
@@ -139,6 +139,19 @@ describe('Catálogo de formas de pago desde SR (e2e, PAG-01)', () => {
         });
       expect(r.status).toBe(401);
       expect(await foto(FX.empresaA)).toEqual([]);
+    });
+  });
+
+  describe('tipo 5 (extensión de Yo Atiendo)', () => {
+    it('crea la fila pos como transferencia; SR nunca lo manda', async () => {
+      const r = await pagina(KEYS.a1, [
+        { origenSrId: 'transferencia', nombre: 'TRANSFERENCIA', tipo: 5 },
+      ]);
+      expect(r.status).toBe(200);
+      expect(
+        (await foto(FX.empresaA)).map((f) => [f.formaRaw, f.forma, f.origen, f.tipoSr]),
+      ).toEqual([['TRANSFERENCIA', 'transferencia', 'pos', 5]]);
+      await prisma.formaPagoCatalogo.deleteMany({ where: { empresaId: FX.empresaA } });
     });
   });
 

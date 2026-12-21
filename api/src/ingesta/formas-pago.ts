@@ -27,8 +27,9 @@ import { RegistroFormaPagoDto, type RechazoRegistroDto } from './dto/catalogos.d
  *   cajero tiene que entregar en el «Declarado vs cobrado» de Turnos, y en el CFDI daría una
  *   `c_FormaPago` falsa (`otro` no se factura en línea, §2).
  *
- * `transferencia` NUNCA se asigna sola: SR no tiene un `tipo` para transferencias. Si un cliente
- * cobra por transferencia, ese texto se clasifica a mano (fila `manual`).
+ * - 5 transferencia → `transferencia`. **Extensión de Yo Atiendo**: SR no tiene un `tipo` para
+ *   transferencias y nunca manda 5 (en SR la transferencia se clasifica a mano, fila `manual`).
+ *   Yo Atiendo sí la distingue y la manda como 5 sólo si el panel lo anuncia (`GET /agente/yo`).
  */
 export function formaDeTipoSr(tipo: number | null): FormaPago | null {
   switch (tipo) {
@@ -39,6 +40,8 @@ export function formaDeTipoSr(tipo: number | null): FormaPago | null {
     case 3:
     case 4:
       return 'otro';
+    case 5:
+      return 'transferencia';
     default:
       return null;
   }
@@ -54,7 +57,7 @@ export interface FormaPagoSr {
 
 export type ValidacionFormas =
   | { ok: true; validos: FormaPagoSr[]; rechazos: RechazoRegistroDto[] }
-  /** Un `tipo` que no es entero 1–4 ni nulo: 400 para la página entera. */
+  /** Un `tipo` que no es entero 1–5 ni nulo: 400 para la página entera. */
   | { ok: false; motivo: string };
 
 function motivos(errores: ValidationError[], prefijo: string): string[] {
@@ -68,7 +71,7 @@ function motivos(errores: ValidationError[], prefijo: string): string[] {
 }
 
 /**
- * Valida cada registro con `RegistroFormaPagoDto`. Un `tipo` inválido (no entero, fuera de 1–4)
+ * Valida cada registro con `RegistroFormaPagoDto`. Un `tipo` inválido (no entero, fuera de 1–5)
  * NO se rechaza solo: hace inválida la página entera (400), porque el agente nunca lo manda y un
  * tipo inventado clasificaría mal dinero. Cualquier otro error (nombre vacío, campo de más) se
  * rechaza solo, como en los demás catálogos.

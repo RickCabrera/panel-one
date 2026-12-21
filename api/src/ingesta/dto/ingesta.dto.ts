@@ -448,6 +448,17 @@ export class DatosTurnoDto {
   @IsString()
   @Matches(DINERO, { message: MENSAJE_DINERO })
   declaradoCredito!: string;
+
+  @ApiPropertyOptional({
+    ...DOC_DINERO,
+    description:
+      'Transferencias declaradas. Extensión de Yo Atiendo: SR no tiene ese concepto y el agente ' +
+      `no lo manda. Ausente = 0.00. ${DOC_DINERO.description}`,
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(DINERO, { message: MENSAJE_DINERO })
+  declaradoTransferencia?: string;
 }
 
 // ---------------------------------------------------------------------------

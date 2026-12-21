@@ -547,6 +547,8 @@ model Turno {
   declaradoTarjeta  Decimal   @map("declarado_tarjeta") @db.Decimal(12, 2)
   declaradoVales    Decimal   @map("declarado_vales") @db.Decimal(12, 2)
   declaradoCredito  Decimal   @map("declarado_credito") @db.Decimal(12, 2)
+  // Transferencias declaradas. SR no las tiene (siempre 0); Yo Atiendo sí (extensión del contrato).
+  declaradoTransferencia Decimal @default(0) @map("declarado_transferencia") @db.Decimal(12, 2)
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

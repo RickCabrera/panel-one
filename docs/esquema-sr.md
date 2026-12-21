@@ -1165,8 +1165,11 @@ la dona de Inicio y en el «Cobrado por forma de pago» y el «Declarado vs cobr
   incluido), 2 → `tarjeta`, 3 vales → `otro`, 4 otros/crédito → `otro`. Vales y crédito van a
   `otro` porque nuestro ENUM no los tiene y no son ni efectivo en caja ni cargo a tarjeta: meterlos
   ahí inflaría lo que el cajero debe entregar en el «Declarado vs cobrado» y daría una `c_FormaPago`
-  falsa en el CFDI (`otro` no se factura en línea, §2). **`transferencia` nunca se asigna sola**:
-  SR no tiene ese `tipo`; si un cliente cobra por transferencia, ese texto se clasifica a mano.
+  falsa en el CFDI (`otro` no se factura en línea, §2). **`transferencia` nunca se asigna sola
+  desde SR**: SR no tiene ese `tipo`; si un cliente cobra por transferencia, ese texto se clasifica a mano.
+  **Extensión Yo Atiendo (2026-12-21):** `tipo` 5 = `transferencia`. SR nunca lo manda; Yo Atiendo sí
+  distingue la transferencia y la manda como 5 sólo si `GET /agente/yo` responde
+  `aceptaTransferencia: true` (con un API anterior manda 4, `otro`, como antes).
 - **Origen de cada fila** (`formas_pago_catalogo.origen`): `pos` = la sincronización (con
   `sucursal_origen_id`, la sucursal cuyo POS la dio de alta, y `tipo_sr`); `manual` = una persona.
   El default es `manual`: las filas que ya existían y toda alta directa en la base son de alguien.
@@ -3020,8 +3023,24 @@ lote (partir por partidas); (7) documentar en §10 si SR guarda la compra sólo 
 - `datos`: `turnoSr` (texto 1..64, `turnos.idturno`; llave del upsert por sucursal), `aperturaAt`
   (ISO con zona, obligatorio), `cierreAt` (ISO con zona o nulo = turno abierto), `estacion` (texto
   ≤ 100 o nulo; sólo espacios = nulo), `fondo`, `declaradoEfectivo`, `declaradoTarjeta`,
-  `declaradoVales`, `declaradoCredito` (importes en texto, como los del cheque). Sin tenant: la
+  `declaradoVales`, `declaradoCredito` (importes en texto, como los del cheque) y, opcional,
+  `declaradoTransferencia` (extensión de Yo Atiendo, 2026-12-21: SR no la tiene y el agente no la manda;
+  ausente = 0.00, columna `turnos.declarado_transferencia` con default 0, entra en la comparación del
+  reenvío idéntico y en el cuadre como renglón `transferencia`). Sin tenant: la
   sucursal sale de la API key; un campo de más rechaza el evento.
+- **Yo Atiendo manda los declarados NETOS (2026-12-21).** Su caja arquea el cajón completo (fondo +
+  propinas + entradas − retiros + abonos − cambio de divisas), y el cuadre del panel compara contra lo
+  cobrado sin propina ni fondo. Para que el panel diga lo mismo que su corte, Yo Atiendo manda por cada
+  forma «ventas de la forma + la diferencia de su arqueo»; con el turno abierto, 0; cerrado sin contar,
+  diferencia 0. Visto en vivo: un turno cuadrado al centavo salía en el panel con «sobran $400» (el fondo
+  menos un retiro) y «sobran $50» en tarjeta (las propinas). El agente de SR no cambia: lo que declara el
+  cajero de SR sigue siendo DECISION PROVISIONAL (§2, «declarado vs cobrado»).
+- **Diferencias de Yo Atiendo con el agente de SR en el cheque (2026-12-21).** `descuentos` incluye las
+  cortesías (como `totaldescuentos + totalcortesias`), pero **con IVA** (los precios de Yo Atiendo lo
+  traen adentro; en SR esos totales van sin IVA): «Descuentos y cortesías» mezcla las dos bases si una
+  empresa tiene los dos POS. La partida va neta del descuento de su renglón (como SR) y ese descuento
+  también está en `descuentos`, igual que en SR: Σ partidas − descuentos lo restaría dos veces. Un
+  cheque cancelado no suma cortesías (Yo Atiendo deja su descuento en 0 al cancelar).
 - El API hace upsert por `(sucursal_id, turno_sr)` (constraint único `turnos_sucursal_id_turno_sr_key`)
   y un reenvío idéntico no escribe nada (ni `updated_at`). Un turno que cambió (se cerró, se declaró)
   se reescribe completo.
