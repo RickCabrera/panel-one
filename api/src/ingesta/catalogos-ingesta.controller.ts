@@ -65,7 +65,7 @@ export class CatalogosIngestaController {
     description:
       'Sobre inválido: catálogo desconocido, `sincronizacionId` no es uuid, fecha sin zona o más de ' +
       '5 min en el futuro, `registros` vacío, con más de 1000 o con no-objetos. En `formas_pago`, ' +
-      'también un `tipo` que no sea entero 1–4 o nulo.',
+      'también un `tipo` que no sea entero 1–5 o nulo.',
   })
   @ApiServiceUnavailableResponse({ type: ErrorDto, description: DESC_503 })
   @ApiInternalServerErrorResponse({ type: ErrorDto, description: DESC_500 })

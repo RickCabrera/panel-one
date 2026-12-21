@@ -131,7 +131,7 @@ class CanceladosCorteDto {
 }
 
 class RenglonCuadreDto implements RenglonCuadre {
-  @ApiProperty({ enum: ['efectivo', 'tarjeta', 'vales', 'credito', 'total'] })
+  @ApiProperty({ enum: ['efectivo', 'tarjeta', 'transferencia', 'vales', 'credito', 'total'] })
   concepto!: RenglonCuadre['concepto'];
 
   @ApiProperty({ ...DINERO, description: 'Lo que el cajero DECLARÓ en SR al cerrar el turno.' })

@@ -23,4 +23,12 @@ export class AgenteYoDto {
 
   @ApiProperty({ example: 'America/Mexico_City', description: 'Zona IANA de la sucursal.' })
   zonaHoraria!: string;
+
+  @ApiProperty({
+    description:
+      'Extensión del contrato para Yo Atiendo: este API acepta `tipo` 5 (transferencia) en el ' +
+      'catálogo `formas_pago` y `declaradoTransferencia` en el turno. Yo Atiendo sólo los manda ' +
+      'si aquí dice `true`, así funciona igual contra un API anterior. El agente de SR lo ignora.',
+  })
+  aceptaTransferencia!: boolean;
 }

@@ -1115,7 +1115,7 @@
             }
           },
           "400": {
-            "description": "Sobre inválido: catálogo desconocido, `sincronizacionId` no es uuid, fecha sin zona o más de 5 min en el futuro, `registros` vacío, con más de 1000 o con no-objetos. En `formas_pago`, también un `tipo` que no sea entero 1–4 o nulo.",
+            "description": "Sobre inválido: catálogo desconocido, `sincronizacionId` no es uuid, fecha sin zona o más de 5 min en el futuro, `registros` vacío, con más de 1000 o con no-objetos. En `formas_pago`, también un `tipo` que no sea entero 1–5 o nulo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15931,12 +15931,17 @@
             "type": "string",
             "example": "America/Mexico_City",
             "description": "Zona IANA de la sucursal."
+          },
+          "aceptaTransferencia": {
+            "type": "boolean",
+            "description": "Extensión del contrato para Yo Atiendo: este API acepta `tipo` 5 (transferencia) en el catálogo `formas_pago` y `declaradoTransferencia` en el turno. Yo Atiendo sólo los manda si aquí dice `true`, así funciona igual contra un API anterior. El agente de SR lo ignora."
           }
         },
         "required": [
           "sucursalId",
           "nombre",
-          "zonaHoraria"
+          "zonaHoraria",
+          "aceptaTransferencia"
         ]
       },
       "VersionCanalDto": {
@@ -16735,6 +16740,12 @@
             "pattern": "^-?\\d{1,10}(\\.\\d{1,4})?$",
             "example": "125.50",
             "description": "Crédito declarado. Importe como STRING decimal, nunca número JSON. Hasta 4 decimales; se guarda redondeado a 2 (mitad lejos de cero). Puede ser negativo."
+          },
+          "declaradoTransferencia": {
+            "type": "string",
+            "pattern": "^-?\\d{1,10}(\\.\\d{1,4})?$",
+            "example": "125.50",
+            "description": "Transferencias declaradas. Extensión de Yo Atiendo: SR no tiene ese concepto y el agente no lo manda. Ausente = 0.00. Importe como STRING decimal, nunca número JSON. Hasta 4 decimales; se guarda redondeado a 2 (mitad lejos de cero). Puede ser negativo."
           }
         },
         "required": [
@@ -17030,9 +17041,9 @@
             "type": "integer",
             "nullable": true,
             "minimum": 1,
-            "maximum": 4,
+            "maximum": 5,
             "example": 1,
-            "description": "`formasdepago.tipo` de SR: 1 efectivo, 2 tarjeta, 3 vales, 4 otros. Nulo o ausente = la instalación no tiene la columna (o trae otro valor): la forma NO se clasifica y sigue contando como `otro` y saliendo en `sinCatalogo`. Cualquier otra cosa que no sea un entero 1–4 o nulo = 400 para la página entera (el agente nunca la manda)."
+            "description": "`formasdepago.tipo` de SR: 1 efectivo, 2 tarjeta, 3 vales, 4 otros; 5 transferencia es extensión de Yo Atiendo (SR nunca lo manda). Nulo o ausente = la instalación no tiene la columna (o trae otro valor): la forma NO se clasifica y sigue contando como `otro` y saliendo en `sinCatalogo`. Cualquier otra cosa que no sea un entero 1–5 o nulo = 400 para la página entera (el agente nunca la manda)."
           }
         },
         "required": [
@@ -17104,7 +17115,7 @@
                 }
               ]
             },
-            "description": "`RegistroProductoDto` para productos, `RegistroClienteDto` para clientes, `RegistroInsumoDto` para insumos (F2-120), `RegistroFormaPagoDto` para formas_pago (PAG-01) y `RegistroCatalogoDto` para grupos, meseros, áreas, canales, unidades, grupos_insumo, almacenes y proveedores. Cada registro se valida aparte: uno inválido (o con un campo que su catálogo no tiene) se rechaza solo y los demás se guardan. Única excepción: un `tipo` de formas_pago que no sea entero 1–4 o nulo es 400 para la página entera."
+            "description": "`RegistroProductoDto` para productos, `RegistroClienteDto` para clientes, `RegistroInsumoDto` para insumos (F2-120), `RegistroFormaPagoDto` para formas_pago (PAG-01) y `RegistroCatalogoDto` para grupos, meseros, áreas, canales, unidades, grupos_insumo, almacenes y proveedores. Cada registro se valida aparte: uno inválido (o con un campo que su catálogo no tiene) se rechaza solo y los demás se guardan. Única excepción: un `tipo` de formas_pago que no sea entero 1–5 o nulo es 400 para la página entera."
           }
         },
         "required": [
@@ -30266,6 +30277,7 @@
             "enum": [
               "efectivo",
               "tarjeta",
+              "transferencia",
               "vales",
               "credito",
               "total"

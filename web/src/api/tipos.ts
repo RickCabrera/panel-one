@@ -2423,7 +2423,7 @@ export interface ListaCortes {
   truncado: boolean;
 }
 
-export type ConceptoCuadre = 'efectivo' | 'tarjeta' | 'vales' | 'credito' | 'total';
+export type ConceptoCuadre = 'efectivo' | 'tarjeta' | 'transferencia' | 'vales' | 'credito' | 'total';
 
 /** `RenglonCuadreDto`: lo declarado por el cajero contra lo cobrado. */
 export interface RenglonCuadre {

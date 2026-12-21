@@ -276,7 +276,8 @@ function mismoTurno(a: DatosTurno, b: DatosTurno): boolean {
     a.declaradoEfectivo.equals(b.declaradoEfectivo) &&
     a.declaradoTarjeta.equals(b.declaradoTarjeta) &&
     a.declaradoVales.equals(b.declaradoVales) &&
-    a.declaradoCredito.equals(b.declaradoCredito)
+    a.declaradoCredito.equals(b.declaradoCredito) &&
+    a.declaradoTransferencia.equals(b.declaradoTransferencia)
   );
 }
 
@@ -475,6 +476,11 @@ function normalizarTurno(d: DatosTurnoDto): EventoNormalizado {
       declaradoTarjeta: importe('datos.declaradoTarjeta', d.declaradoTarjeta),
       declaradoVales: importe('datos.declaradoVales', d.declaradoVales),
       declaradoCredito: importe('datos.declaradoCredito', d.declaradoCredito),
+      // Ausente (el agente de SR nunca lo manda) = 0.00: así un reenvío idéntico sigue sin escribir.
+      declaradoTransferencia: importe(
+        'datos.declaradoTransferencia',
+        d.declaradoTransferencia ?? '0',
+      ),
     },
   };
 }

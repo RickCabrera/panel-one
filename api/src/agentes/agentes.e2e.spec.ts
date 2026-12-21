@@ -158,6 +158,7 @@ describe('Auth de agentes por API key (e2e, F1-012)', () => {
         sucursalId: FX.sucursalA1,
         nombre: 'A1',
         zonaHoraria: 'America/Mexico_City',
+        aceptaTransferencia: true,
       });
     });
 

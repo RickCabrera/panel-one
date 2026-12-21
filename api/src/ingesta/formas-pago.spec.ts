@@ -34,27 +34,29 @@ describe('formaDeTipoSr (PAG-01)', () => {
     [2, 'tarjeta'],
     [3, 'otro'],
     [4, 'otro'],
+    [5, 'transferencia'],
     [null, null],
     [0, null],
-    [5, null],
+    [6, null],
   ] as const)('tipo %p → %p', (tipo, forma) => {
     expect(formaDeTipoSr(tipo)).toBe(forma);
   });
 
-  it('nunca asigna transferencia: SR no tiene ese tipo', () => {
-    const formas = [-1, 0, 1, 2, 3, 4, 5, 6, 99, null].map((t) => formaDeTipoSr(t));
+  it('transferencia sólo con el tipo 5 (extensión de Yo Atiendo): ningún tipo de SR la asigna', () => {
+    const formas = [-1, 0, 1, 2, 3, 4, 6, 99, null].map((t) => formaDeTipoSr(t));
     expect(formas).not.toContain('transferencia');
   });
 });
 
 describe('validarFormasPago (PAG-01)', () => {
-  it('acepta tipo entero 1-4, nulo o ausente', async () => {
+  it('acepta tipo entero 1-5, nulo o ausente', async () => {
     const r = await validarFormasPago([
       { origenSrId: 'EF', nombre: 'EFECTIVO', tipo: 1 },
       { origenSrId: 'VISA', nombre: 'VISA', tipo: 2 },
       { origenSrId: 'VAL', nombre: 'VALES', tipo: 3 },
       { origenSrId: 'CR', nombre: 'CREDITO', tipo: 4 },
       { origenSrId: 'X', nombre: 'SIN TIPO', tipo: null },
+      { origenSrId: 'TR', nombre: 'TRANSFERENCIA', tipo: 5 },
       { origenSrId: 'Y', nombre: 'SIN COLUMNA' },
     ]);
     expect(r).toEqual({
@@ -66,14 +68,15 @@ describe('validarFormasPago (PAG-01)', () => {
         { indice: 2, origenSrId: 'VAL', nombre: 'VALES', tipo: 3 },
         { indice: 3, origenSrId: 'CR', nombre: 'CREDITO', tipo: 4 },
         { indice: 4, origenSrId: 'X', nombre: 'SIN TIPO', tipo: null },
-        { indice: 5, origenSrId: 'Y', nombre: 'SIN COLUMNA', tipo: null },
+        { indice: 5, origenSrId: 'TR', nombre: 'TRANSFERENCIA', tipo: 5 },
+        { indice: 6, origenSrId: 'Y', nombre: 'SIN COLUMNA', tipo: null },
       ],
     });
   });
 
   it.each([
     ['cero', 0],
-    ['cinco', 5],
+    ['seis', 6],
     ['negativo', -1],
     ['decimal', 1.5],
     ['texto', '1'],

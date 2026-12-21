@@ -208,6 +208,21 @@ describe('Cortes (turnos de SR): ingesta y lectura (e2e, MVP)', () => {
       expect(await turnoDe(FX.sucursalA1, '7')).toEqual(antes);
     });
 
+    it('declaradoTransferencia (extensión de Yo Atiendo): ausente = 0, se guarda y se reenvía igual sin escribir', async () => {
+      expect((await turnoDe(FX.sucursalA1, '7')).declaradoTransferencia.toFixed(2)).toBe('0.00');
+      const con = (id: string) => turno(id, '7', { declaradoTransferencia: '70.00' });
+      expect((await lote(KEYS.a1, [con('x1')])).procesados).toEqual(['x1']);
+      const guardado = await turnoDe(FX.sucursalA1, '7');
+      expect(guardado.declaradoTransferencia.toFixed(2)).toBe('70.00');
+      expect((await lote(KEYS.a1, [con('x2')])).procesados).toEqual(['x2']);
+      expect(await turnoDe(FX.sucursalA1, '7')).toEqual(guardado);
+      const malo = await lote(KEYS.a1, [turno('x3', '7', { declaradoTransferencia: 'setenta' })]);
+      expect(malo.rechazados).toMatchObject([{ id: 'x3', reintentable: false }]);
+      // El agente de SR no lo manda: vuelve a 0 (así quedan los demás tests como estaban).
+      expect((await lote(KEYS.a1, [turno('x4', '7')])).procesados).toEqual(['x4']);
+      expect((await turnoDe(FX.sucursalA1, '7')).declaradoTransferencia.toFixed(2)).toBe('0.00');
+    });
+
     it('un turno inválido se rechaza solo (no reintentable) y los demás del lote pasan', async () => {
       const r = await lote(KEYS.a1, [
         turno('m1', '99', { fondo: 'mucho' }),
@@ -428,6 +443,7 @@ describe('Cortes (turnos de SR): ingesta y lectura (e2e, MVP)', () => {
         cuadre: [
           { concepto: 'efectivo', declarado: '1000.00', cobrado: '260.00', diferencia: '740.00' },
           { concepto: 'tarjeta', declarado: '228.00', cobrado: '115.50', diferencia: '112.50' },
+          { concepto: 'transferencia', declarado: '0.00', cobrado: '0.00', diferencia: '0.00' },
           { concepto: 'vales', declarado: '0.00', cobrado: null, diferencia: null },
           { concepto: 'credito', declarado: '0.00', cobrado: null, diferencia: null },
           { concepto: 'total', declarado: '1228.00', cobrado: '415.50', diferencia: '812.50' },
@@ -453,6 +469,7 @@ describe('Cortes (turnos de SR): ingesta y lectura (e2e, MVP)', () => {
         cancelados: { cuentas: 0, monto: '0.00' },
       });
       expect(r.body.cuadre.map((c: { diferencia: string | null }) => c.diferencia)).toEqual([
+        null,
         null,
         null,
         null,

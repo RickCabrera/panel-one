@@ -60,6 +60,8 @@ export interface DatosTurno {
   declaradoTarjeta: Prisma.Decimal;
   declaradoVales: Prisma.Decimal;
   declaradoCredito: Prisma.Decimal;
+  /** Extensión de Yo Atiendo; el agente de SR no la manda y queda en 0. */
+  declaradoTransferencia: Prisma.Decimal;
 }
 
 /** Una partida. `orden` no va aquí: lo pone el helper con la posición en el arreglo. */
