@@ -3035,6 +3035,12 @@ lote (partir por partidas); (7) documentar en §10 si SR guarda la compra sólo 
   diferencia 0. Visto en vivo: un turno cuadrado al centavo salía en el panel con «sobran $400» (el fondo
   menos un retiro) y «sobran $50» en tarjeta (las propinas). El agente de SR no cambia: lo que declara el
   cajero de SR sigue siendo DECISION PROVISIONAL (§2, «declarado vs cobrado»).
+- **Diferencias de Yo Atiendo con el agente de SR en el cheque (2026-12-21).** `descuentos` incluye las
+  cortesías (como `totaldescuentos + totalcortesias`), pero **con IVA** (los precios de Yo Atiendo lo
+  traen adentro; en SR esos totales van sin IVA): «Descuentos y cortesías» mezcla las dos bases si una
+  empresa tiene los dos POS. La partida va neta del descuento de su renglón (como SR) y ese descuento
+  también está en `descuentos`, igual que en SR: Σ partidas − descuentos lo restaría dos veces. Un
+  cheque cancelado no suma cortesías (Yo Atiendo deja su descuento en 0 al cancelar).
 - El API hace upsert por `(sucursal_id, turno_sr)` (constraint único `turnos_sucursal_id_turno_sr_key`)
   y un reenvío idéntico no escribe nada (ni `updated_at`). Un turno que cambió (se cerró, se declaró)
   se reescribe completo.
